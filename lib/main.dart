@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:login_page/screens/home.dart';
 
-void main() => runApp(MyApp());
+void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
+  const MyApp({Key? key}) : super(key: key);
 
-  var title = "Login";
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: "$title",
+      title: "Login",
       debugShowCheckedModeBanner: false,
-      home: Home(),
-
+      home: const Home(),
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-
     );
   }
 }

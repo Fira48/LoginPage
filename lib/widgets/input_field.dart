@@ -2,55 +2,52 @@ import 'package:flutter/material.dart';
 
 class InputField extends StatelessWidget {
   final String label;
-  final String content;
+  final String? hint;
+  final TextEditingController? controller;
+  final TextInputType? keyboardType;
+  final String? Function(String?)? validator;
 
-  InputField({this.label, this.content});
+  const InputField({
+    Key? key,
+    required this.label,
+    this.hint,
+    this.controller,
+    this.keyboardType,
+    this.validator,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        return Row(
-          children: <Widget>[
-            Container(
-              width: 80.0,
-              child: Text(
-                "$label",
-                textAlign: TextAlign.left,
+    return Row(
+      children: [
+        SizedBox(
+          width: 80,
+          child: Text(label, textAlign: TextAlign.left),
+        ),
+        const SizedBox(width: 40),
+        Expanded(
+          child: TextFormField(
+            controller: controller,
+            keyboardType: keyboardType,
+            validator: validator,
+            style: const TextStyle(fontSize: 15),
+            decoration: InputDecoration(
+              contentPadding: const EdgeInsets.all(10),
+              border: OutlineInputBorder(
+                borderSide: BorderSide(color: Colors.blue[50]!),
+                borderRadius: BorderRadius.circular(5),
               ),
-            ),
-            SizedBox(
-              width: 40.0,
-            ),
-            Container(
-              width: MediaQuery.of(context).size.width / 3.7,
-              color: Colors.blue[50],
-              child: TextField(
-                style: TextStyle(
-                  fontSize: 15.0,
-                ),
-                decoration: InputDecoration(
-                  contentPadding: EdgeInsets.all(10.0),
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide(
-                      color: Colors.blue[50],
-                    ),
-                    borderRadius: BorderRadius.circular(5.0),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(
-                      color: Colors.blue[50],
-                    ),
-                    borderRadius: BorderRadius.circular(5.0),
-                  ),
-                  hintText: "$content",
-                  fillColor: Colors.blue[50],
-                ),
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: Colors.blue[50]!),
+                borderRadius: BorderRadius.circular(5),
               ),
+              hintText: hint,
+              fillColor: Colors.blue[50],
+              filled: true,
             ),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 }
