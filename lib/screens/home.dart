@@ -1,199 +1,233 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:login_page/constants.dart';
 import 'package:login_page/widgets/input_field.dart';
 import 'package:login_page/widgets/membership.dart';
 import 'package:login_page/widgets/gender.dart';
 
+class Home extends StatefulWidget {
+  const Home({Key? key}) : super(key: key);
 
-class Home extends StatelessWidget {
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _dobController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _mobileController = TextEditingController();
+  final _customerIdController = TextEditingController();
+
+  String? _selectedGender;
+  String? _selectedMembership;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _dobController.dispose();
+    _emailController.dispose();
+    _mobileController.dispose();
+    _customerIdController.dispose();
+    super.dispose();
+  }
+
+  void _handleSave() {
+    if (_formKey.currentState?.validate() ?? false) {
+      // Form is valid, process the data
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profile saved successfully!'),
+          backgroundColor: kSuccessColor,
+        ),
+      );
+    }
+  }
+
+  void _handleCancel() {
+    // Clear all fields
+    _nameController.clear();
+    _dobController.clear();
+    _emailController.clear();
+    _mobileController.clear();
+    _customerIdController.clear();
+    setState(() {
+      _selectedGender = null;
+      _selectedMembership = null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.blue[50],
+      backgroundColor: kBackgroundColor,
       body: Padding(
-        padding: EdgeInsets.only(top: 60.0, bottom: 60.0, left: 120.0, right: 120.0),
+        padding: const EdgeInsets.all(kPaddingLarge),
         child: Card(
-          shape: RoundedRectangleBorder( borderRadius: BorderRadius.circular(40.0)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(kBorderRadiusLarge),
+          ),
           elevation: 5.0,
-          child: Container(
-            child: Row(
-              children: <Widget>[
-                Container(
-                  width: MediaQuery.of(context).size.width /3.3,
-                  height: MediaQuery.of(context).size.height,
-                  color: Colors.yellow[600],
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 70.0, right: 50.0, left: 50.0), 
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: Column(
-                        children: <Widget>[
-                        
-                          Container(
-                            child: CircleAvatar(
-                              backgroundColor: Colors.black87,
-                              backgroundImage: NetworkImage(
-                                'https://jideguru.github.io/static/img/profile.png',
-                              ),
-                              radius: 70.0,
-                            ),
-                          ),
-
-
-                          SizedBox(height: 60.0,),
-                        
-                    
-                          Container(
-                            padding: EdgeInsets.only(
-                              top: 5.0, 
-                              bottom: 5.0
-                            ),
-                            child: Text(
-                              "Let's get you set up",
-                              style: TextStyle(
-                                fontSize: 30.0,
-                                fontWeight: FontWeight.w900,
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                flex: 1,
+                child: Container(
+                  color: kAccentColor,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: kPaddingMedium,
+                    vertical: kPaddingXLarge,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: <Widget>[
+                      CircleAvatar(
+                        backgroundColor: Colors.black87,
+                        radius: kAvatarRadiusLarge,
+                        child: CachedNetworkImage(
+                          imageUrl: 'https://jideguru.github.io/static/img/profile.png',
+                          imageBuilder: (context, imageProvider) => Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              image: DecorationImage(
+                                image: imageProvider,
+                                fit: BoxFit.cover,
                               ),
                             ),
                           ),
-
-                          SizedBox(height: 5.0,),
-
-
-                          Container(
-                            padding: EdgeInsets.only(
-                              top: 5.0, 
-                              bottom: 5.0
-                            ),
-                            child: Text(
-                              "It should only take a couple of minutes to pair with your watch",
-                              style: TextStyle(
-                                fontSize: 18.0,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
+                          placeholder: (context, url) => const CircularProgressIndicator(),
+                          errorWidget: (context, url, error) => const Icon(
+                            Icons.person,
+                            size: 50,
+                            color: Colors.white,
                           ),
-
-                          SizedBox(height: 50.0,),
-
-
-                          Container(
-                            child: CircleAvatar(
-                              backgroundColor: Colors.black87,
-                              child: Text(
-                                ">", 
-                                style: TextStyle(color: Colors.yellow),
-                              ),
-                            ),
-                          ),
-
-                        ],
+                        ),
                       ),
+                      const SizedBox(height: kSpacingXLarge),
+                      const Text(
+                        "Let's get you set up",
+                        style: TextStyle(
+                          fontSize: kTextSizeLarge,
+                          fontWeight: FontWeight.w900,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 5.0),
+                      const Text(
+                        "It should only take a couple of minutes to pair with your watch",
+                        style: TextStyle(fontSize: kTextSizeMedium),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: kPaddingMedium),
+                      const CircleAvatar(
+                        backgroundColor: Colors.black87,
+                        child: Text(
+                          ">",
+                          style: TextStyle(color: kAccentColor),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: kPaddingXLarge,
+                    vertical: kSpacingLarge,
+                  ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      children: <Widget>[
+                        InputField(
+                          label: "Name",
+                          hint: "Name",
+                          controller: _nameController,
+                        ),
+                        const SizedBox(height: kSpacingMedium),
+                        Gender(
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedGender = value;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: kSpacingMedium),
+                        InputField(
+                          label: "Date of birth",
+                          hint: "01/02/1986",
+                          controller: _dobController,
+                        ),
+                        const SizedBox(height: kSpacingMedium),
+                        InputField(
+                          label: "Email",
+                          hint: "yo@seethat.com",
+                          controller: _emailController,
+                        ),
+                        const SizedBox(height: kSpacingMedium),
+                        InputField(
+                          label: "Mobile",
+                          hint: "+22994684468",
+                          controller: _mobileController,
+                        ),
+                        const SizedBox(height: kSpacingMedium),
+                        InputField(
+                          label: "Customer ID",
+                          hint: "22223311111",
+                          controller: _customerIdController,
+                        ),
+                        const SizedBox(height: kSpacingLarge),
+                        Membership(
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedMembership = value;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: kSpacingLarge),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: <Widget>[
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                backgroundColor: Colors.grey[200],
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24.0,
+                                  vertical: 12.0,
+                                ),
+                              ),
+                              onPressed: _handleCancel,
+                              child: const Text("Cancel"),
+                            ),
+                            const SizedBox(width: kSpacingMedium),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                backgroundColor: kSuccessColor,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24.0,
+                                  vertical: 12.0,
+                                ),
+                              ),
+                              onPressed: _handleSave,
+                              child: const Text(
+                                "Save",
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),
-
-
-
-
-                Container(
-                  padding: EdgeInsets.only(top: 40.0, right: 70.0, left: 70.0, bottom: 40.0),
-                  child: Column(
-                    children: <Widget>[
-                      
-                      //InputField Widget from the widgets folder
-                      InputField(
-                        label: "Name",
-                        content: "Name"
-                      ),
-
-                      SizedBox(height: 20.0),
-
-                      //Gender Widget from the widgets folder
-                      Gender(),
-
-                      SizedBox(height: 20.0),
-
-
-                      //InputField Widget from the widgets folder
-                      InputField(
-                        label: "Date of birth",
-                        content: "01/02/1986"
-                      ),
-
-
-                      SizedBox(height: 20.0),
-
-                     
-                      //InputField Widget from the widgets folder
-                      InputField(
-                        label: "Email",
-                        content: "yo@seethat.com"
-                      ),
-
-                      SizedBox(height: 20.0),
-
-                    
-
-                      InputField(
-                        label: "Mobile",
-                        content: "+22994684468"
-                      ),
-
-
-                      SizedBox(height: 20.0),
-
-                      //InputField Widget from the widgets folder
-                      InputField(
-                        label: "Customer ID",
-                        content: "22223311111"
-                      ),
-
-
-                      SizedBox(height: 40.0,),
-                      
-                      //Membership Widget from the widgets folder
-                      Membership(),
-                      
-                      SizedBox(height: 40.0,),
-
-                      Row(
-                        children: <Widget>[
-                          SizedBox(width: 170.0,),
-                          FlatButton(
-                            color: Colors.grey[200],
-                            onPressed: (){},
-                            child: Text(
-                              "Cancel"
-                            ),
-                          ),
-
-                          SizedBox(width: 20.0,),
-
-                          FlatButton(
-                            color: Colors.greenAccent,
-                            onPressed: (){},
-                            child: Text(
-                              "Save",
-                              style: TextStyle(
-                                color: Colors.white
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                    ],
-                  ),
-
-                ),
-
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
-
 }
